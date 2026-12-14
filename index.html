@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Городок джуниор — футбольный двор</title>
+<style>
+  :root{
+    --violet:#8b5cf6;
+    --violet-2:#a78bfa;
+    --violet-dark:#2a1a4a;
+    --bg:#0d0a17;
+    --bg-2:#140f24;
+    --ink:#efeaff;
+    --muted:#a89bc4;
+    --accent:#c4b5fd;
+    --accent-2:#f0abfc;
+    --card:#18112b;
+    --card-2:#1e1636;
+    --border:#332a52;
+    --radius:16px;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI", Roboto, Arial, sans-serif;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .mountains{
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    overflow:hidden;
+    background:
+      radial-gradient(1200px 700px at 50% -5%, #3b1e6e 0%, transparent 55%),
+      radial-gradient(900px 500px at 85% 10%, #4c1d95 0%, transparent 60%),
+      linear-gradient(180deg, #100a1f 0%, #160f2b 40%, #1a1233 70%, #0d0a17 100%);
+  }
+  .mountains svg{
+    position:absolute;
+    left:0;
+    bottom:0;
+    width:100%;
+    height:auto;
+    min-height:52vh;
+    display:block;
+  }
+  .mountains::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:0;
+    height:22vh;
+    background:linear-gradient(to top, rgba(13,10,23,.85) 0%, rgba(13,10,23,0) 100%);
+    pointer-events:none;
+  }
+  .stars{
+    position:fixed;
+    inset:0;
+    z-index:-3;
+    background-image:
+      radial-gradient(1px 1px at 20% 22%, rgba(255,255,255,.65) 50%, transparent 51%),
+      radial-gradient(1px 1px at 70% 14%, rgba(255,255,255,.55) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 85% 30%, rgba(255,255,255,.45) 50%, transparent 51%),
+      radial-gradient(1px 1px at 40% 10%, rgba(255,255,255,.6) 50%, transparent 51%),
+      radial-gradient(1px 1px at 10% 42%, rgba(255,255,255,.4) 50%, transparent 51%),
+      radial-gradient(1px 1px at 55% 34%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1px 1px at 92% 18%, rgba(255,255,255,.55) 50%, transparent 51%),
+      radial-gradient(1px 1px at 30% 48%, rgba(255,255,255,.35) 50%, transparent 51%);
+    pointer-events:none;
+  }
+
+  header{
+    position:relative;
+    color:#fff;
+    padding:96px 20px 110px;
+    text-align:center;
+    overflow:hidden;
+    background:linear-gradient(180deg, rgba(13,10,23,0) 0%, rgba(13,10,23,.25) 60%, rgba(13,10,23,.85) 100%);
+  }
+  header h1{
+    font-size:clamp(2.1rem, 6vw, 3.8rem);
+    margin:0 0 14px;
+    letter-spacing:1px;
+    text-shadow:0 4px 24px rgba(0,0,0,.7), 0 0 40px rgba(139,92,246,.5);
+  }
+  header p{
+    font-size:clamp(1rem, 2.5vw, 1.25rem);
+    margin:0 auto;
+    max-width:680px;
+    color:#d9ccf5;
+    text-shadow:0 2px 12px rgba(0,0,0,.6);
+  }
+  header::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:0;
+    height:14px;
+    background:repeating-linear-gradient(90deg, rgba(196,181,253,.55) 0 20px, transparent 20px 40px);
+    opacity:.22;
+  }
+  .ball{
+    font-size:2.6rem;
+    display:inline-block;
+    animation:spin 6s linear infinite;
+    filter:drop-shadow(0 4px 18px rgba(139,92,246,.7));
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 20px;
+    position:relative;
+    z-index:1;
+  }
+
+  section{ padding:64px 0; }
+
+  section h2{
+    font-size:clamp(1.5rem, 4vw, 2.2rem);
+    margin:0 0 8px;
+    color:#f3eeff;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    text-shadow:0 2px 14px rgba(0,0,0,.55);
+  }
+  section h2::before{
+    content:"";
+    width:38px; height:6px;
+    border-radius:3px;
+    background:linear-gradient(90deg, var(--violet), var(--accent-2));
+    flex:0 0 auto;
+    box-shadow:0 0 20px rgba(167,139,250,.7);
+  }
+  .section-sub{
+    color:var(--muted);
+    margin:0 0 32px;
+  }
+
+  .story{
+    background:linear-gradient(180deg, rgba(30,22,54,.94), rgba(24,17,43,.94));
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:34px clamp(20px, 4vw, 44px);
+    box-shadow:0 18px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04);
+    position:relative;
+    backdrop-filter:blur(4px);
+  }
+  .story::before{
+    content:"⚽";
+    position:absolute;
+    top:-24px; left:32px;
+    font-size:2.4rem;
+    background:var(--bg);
+    padding:0 8px;
+    line-height:1;
+    filter:drop-shadow(0 4px 14px rgba(139,92,246,.65));
+  }
+  .story p{ margin:0 0 16px; color:#e2d9fb; }
+  .story p:last-child{ margin-bottom:0; }
+
+  .people{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:26px;
+  }
+
+  .person{
+    background:linear-gradient(180deg, var(--card), var(--card-2));
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04);
+    display:flex;
+    flex-direction:column;
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    backdrop-filter:blur(4px);
+  }
+  .person:hover{
+    transform:translateY(-6px);
+    box-shadow:0 26px 60px rgba(0,0,0,.7), 0 0 0 1px rgba(167,139,250,.55), 0 0 40px rgba(139,92,246,.35);
+    border-color:rgba(167,139,250,.6);
+  }
+
+  .person details{ width:100%; }
+  .person summary{
+    list-style:none;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+  }
+  .person summary::-webkit-details-marker{ display:none; }
+  .person summary::after{
+    content:"▾ подробнее";
+    display:block;
+    text-align:center;
+    font-size:.8rem;
+    letter-spacing:.06em;
+    color:#b9a6e6;
+    padding:10px 0 14px;
+    border-top:1px dashed rgba(196,181,253,.35);
+    transition:color .2s;
+  }
+  .person details[open] summary::after{
+    content:"▴ свернуть";
+    color:#e2d4ff;
+  }
+  .person summary:hover::after{ color:#f0abfc; }
+
+  .photo{
+    width:100%;
+    aspect-ratio:4/3;
+    background:#241a3d;
+    object-fit:cover;
+    display:block;
+    border-bottom:1px solid var(--border);
+  }
+  .photo.placeholder{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:6px;
+    color:#9b86c7;
+    font-size:.95rem;
+    background:
+      repeating-linear-gradient(45deg,#1e1636 0 14px,#18112b 14px 28px);
+    border-bottom:2px dashed #3a2f5e;
+  }
+  .photo.placeholder span{ font-size:2rem; }
+
+  .person-body{
+    padding:20px 22px 26px;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+  }
+  .person-name{
+    font-size:1.25rem;
+    font-weight:700;
+    margin:0 0 4px;
+    color:#f3eeff;
+  }
+  .person-role{
+    display:inline-block;
+    align-self:flex-start;
+    font-size:.72rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    font-weight:700;
+    color:#e2d4ff;
+    background:rgba(139,92,246,.18);
+    border:1px solid rgba(167,139,250,.45);
+    border-radius:999px;
+    padding:3px 12px;
+    margin-bottom:14px;
+  }
+  .person-text{
+    margin:0;
+    color:#cfc3ea;
+    font-size:.95rem;
+  }
+
+  .person-extra{
+    padding:0 22px 26px;
+    border-top:1px dashed rgba(196,181,253,.35);
+    margin-top:4px;
+    padding-top:18px;
+    color:#c9bce8;
+    font-size:.95rem;
+    white-space:pre-line;
+  }
+  .person-extra p{ margin:0 0 8px; }
+  .person-extra p:last-child{ margin-bottom:0; }
+
+  .note{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    background:rgba(196,181,253,.08);
+    border:1px dashed rgba(196,181,253,.5);
+    border-radius:10px;
+    padding:14px 16px;
+    font-size:.9rem;
+    color:#ddd0ff;
+    margin-top:28px;
+  }
+  .note::before{
+    content:"✏️";
+    font-size:1.1rem;
+    line-height:1.4;
+  }
+  .note code{
+    background:rgba(196,181,253,.18);
+    color:#f0e8ff;
+    border-radius:4px;
+    padding:1px 6px;
+    font-size:.85em;
+  }
+
+  footer{
+    background:linear-gradient(180deg, rgba(42,26,74,0), rgba(42,26,74,.9));
+    color:#b6a7d6;
+    text-align:center;
+    padding:36px 20px 28px;
+    font-size:.9rem;
+    margin-top:20px;
+    border-top:1px solid rgba(139,92,246,.25);
+  }
+  footer .ball{ font-size:1.2rem; animation:none; }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(24px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible{
+    opacity:1;
+    transform:none;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .ball{ animation:none; }
+    .reveal{ opacity:1; transform:none; transition:none; }
+    .person{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" aria-hidden="true"></div>
+<div class="mountains" aria-hidden="true">
+  <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3b2a6b"/>
+        <stop offset="100%" stop-color="#1d1438"/>
+      </linearGradient>
+      <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2a1d52"/>
+        <stop offset="100%" stop-color="#160f2b"/>
+      </linearGradient>
+      <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1c1436"/>
+        <stop offset="100%" stop-color="#0d0a17"/>
+      </linearGradient>
+      <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f3eeff"/>
+        <stop offset="100%" stop-color="#b9a6e6"/>
+      </linearGradient>
+      <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgba(139,92,246,.10)"/>
+        <stop offset="100%" stop-color="rgba(139,92,246,0)"/>
+      </linearGradient>
+      <radialGradient id="moon" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#f6f0ff" stop-opacity=".95"/>
+        <stop offset="60%" stop-color="#cbb6ff" stop-opacity=".35"/>
+        <stop offset="100%" stop-color="#cbb6ff" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <circle cx="1180" cy="110" r="110" fill="url(#moon)"/>
+    <circle cx="1180" cy="110" r="26" fill="#f6f0ff" opacity=".92"/>
+
+    <path d="M0,400 L120,300 L210,345 L320,245 L420,315 L520,215 L620,305 L720,225 L820,305 L920,235 L1040,315 L1140,255 L1250,325 L1360,265 L1440,335 L1440,620 L0,620 Z"
+          fill="url(#far)" opacity=".95"/>
+    <path d="M320,245 L348,275 L292,275 Z" fill="url(#snow)" opacity=".75"/>
+    <path d="M520,215 L550,248 L490,248 Z" fill="url(#snow)" opacity=".8"/>
+    <path d="M720,225 L750,258 L690,258 Z" fill="url(#snow)" opacity=".75"/>
+    <path d="M920,235 L948,266 L892,266 Z" fill="url(#snow)" opacity=".7"/>
+    <path d="M1140,255 L1168,286 L1112,286 Z" fill="url(#snow)" opacity=".7"/>
+
+    <path d="M0,490 L90,410 L180,455 L280,365 L380,435 L470,355 L560,435 L660,355 L760,435 L860,365 L960,445 L1060,375 L1160,455 L1260,385 L1360,455 L1440,395 L1440,620 L0,620 Z"
+          fill="url(#mid)"/>
+    <path d="M280,365 L310,400 L250,400 Z" fill="url(#snow)" opacity=".85"/>
+    <path d="M470,355 L502,392 L438,392 Z" fill="url(#snow)" opacity=".9"/>
+    <path d="M660,355 L692,392 L628,392 Z" fill="url(#snow)" opacity=".85"/>
+    <path d="M860,365 L892,402 L828,402 Z" fill="url(#snow)" opacity=".8"/>
+    <path d="M1060,375 L1092,410 L1028,410 Z" fill="url(#snow)" opacity=".8"/>
+    <path d="M1260,385 L1290,420 L1230,420 Z" fill="url(#snow)" opacity=".75"/>
+
+    <path d="M0,585 L140,485 L260,550 L380,465 L500,550 L620,485 L740,560 L860,485 L980,560 L1100,495 L1220,570 L1340,505 L1440,560 L1440,620 L0,620 Z"
+          fill="url(#near)"/>
+
+    <rect x="0" y="480" width="1440" height="140" fill="url(#haze)"/>
+  </svg>
+</div>
+
+<header>
+  <h1><span class="ball">⚽</span> Городок джуниор</h1>
+  <p>Место, где мы выросли, забили первые голы и научились играть в команде.</p>
+</header>
+
+<main class="wrap">
+
+  <section class="reveal">
+    <h2>История двора</h2>
+    <p class="section-sub">Как всё начиналось и почему это место особенное.</p>
+
+    <div class="story">
+      <p>
+        Есть места, которые существуют не на картах, а на карте сердца. Их координаты — не широта и долгота, а запах скошенной травы, смешанный с пылью асфальта после дождя, скрип ржавых и поломанных качелей, стук зеленой железной сетки после удара мячом на легендарном поле. Таким местом для меня был и остаётся наш двор.
+        Это было время, которое измерялось не часами, а событиями: «до того как мама первый раз позвала домой», «после того как мы пошли в хадзар». Мы жили в пространстве между порогом подъезда и футбольными воротами. Здесь каждый скол на лавочке, каждый «секретный» проход через дыру в заборе имел значение. Здесь учились первому предательству и великой дружбе, дрались до синяков и мирились до слёз, верили, что вот этот конкретный двор — и есть центр земли.
+        А в центре этой земли, конечно, были они. Лица, навсегда вписанные в пейзаж детства. Описать их — всё равно что пытаться описать погоду: всегда разная, но всегда настоящая. Вот он, тот самый круг, что собирался у скамейки рядом с полем.
+      </p>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>Люди двора</h2>
+    <p class="section-sub">Те, без кого футбол в этом дворе не был бы футболом. Нажми на карточку, чтобы узнать больше.</p>
+
+    <div class="people">
+
+      <!-- 1. ВЛАД -->
+      <article class="person">
+        <details>
+          <summary>
+            <img class="photo" src="1000171441.jpg" alt="Фото: Влад"
+                 onerror="this.classList.add('placeholder'); this.removeAttribute('src'); this.outerHTML=this.outerHTML;">
+            <div class="person-body">
+              <h3 class="person-name">Черчесов Владислав Аланович</h3>
+              <span class="person-role">Черкес</span>
+              <p class="person-text">Просто хороший человек</p>
+            </div>
+          </summary>
+          <div class="person-extra">
+            <p>Подробная информация о Владе.</p>
+            <p>Позиция: Свингер</p>
+            <p>Любимый клуб: Алания</p>
+            <p>Памятный момент: ЛДЧ</p>
+          </div>
+        </details>
+      </article>
+
+      <!-- 2. ГЕОРГИЙ ДЕГОЕВ -->
+      <article class="person">
+        <details>
+          <summary>
+            <img class="photo" src="1000171440.jpg" alt="Фото: Геор"
+                 onerror="this.classList.add('placeholder'); this.removeAttribute('src'); this.outerHTML=this.outerHTML;">
+            <div class="person-body">
+              <h3 class="person-name">Георгий Дегоев</h3>
+              <span class="person-role">дега</span>
+              <p class="person-text">Легенда мирового футбола, муж Мэдисон Бир</p>
+            </div>
+          </summary>
+          <div class="person-extra">
+            <p>Подробная информация о Георгии.</p>
+            <p>Позиция: ЦАПник</p>
+            <p>Любимый клуб: Реал Мадрид</p>
+            <p>Трансферная история: Юность - Академия - юность - городок</p>
+          </div>
+        </details>
+      </article>
+
+      <!-- 3. ДЖАГИЕВ ГЕОР -->
+      <article class="person">
+        <details>
+          <summary>
+            <img class="photo" src="photo-3.jpg" alt="Фото: Геор"
+                 onerror="this.classList.add('placeholder'); this.removeAttribute('src'); this.outerHTML=this.outerHTML;">
+            <div class="person-body">
+              <h3 class="person-name">Джагиев Геор</h3>
+              <span class="person-role">бебебебе</span>
+              <p class="person-text">воришка моего джибитса</p>
+            </div>
+          </summary>
+          <div class="person-extra">
+            <p>Подробная информация о Гере.</p>
+            <p>Позиция: ЦОП </p>
+            <p>Любимый клуб: афганкка</p>
+            <p>Трансферная история: Юность - Барс - Афганка - Пролесок - Городок
+            </p>
+          </div>
+        </details>
+      </article>
+
+      <!-- 4. МАКС -->
+      <article class="person">
+        <details>
+          <summary>
+            <img class="photo" src="1000171448.jpg" alt="Фото: Макс"
+                 onerror="this.classList.add('placeholder'); this.removeAttribute('src'); this.outerHTML=this.outerHTML;">
+            <div class="person-body">
+              <h3 class="person-name">Макс</h3>
+              <span class="person-role">Жирин</span>
+              <p class="person-text">Похудей</p>
+            </div>
+          </summary>
+          <div class="person-extra">
+            <p>Подробная информация о Максе.</p>
+            <p>Позиция: Скамейка болельщиков</p>
+            <p>Любимый клуб: БК КФС</p>
+            <p>Памятный момент: кудряшка</p>
+          </div>
+        </details>
+      </article>
+
+      <!-- 5. ЗАУР -->
+      <article class="person">
+        <details>
+          <summary>
+            <img class="photo" src="1000171454.jpg" alt="Фото: Заур"
+                 onerror="this.classList.add('placeholder'); this.removeAttribute('src'); this.outerHTML=this.outerHTML;">
+            <div class="person-body">
+              <h3 class="person-name">Заур</h3>
+              <span class="person-role">Зюзинатор</span>
+              <p class="person-text">брат влада</p>
+            </div>
+          </summary>
+          <div class="person-extra">
+            <p>Подробная информация о Зауре.</p>
+            <p>Позиция: ЛП</p>
+            <p>Любимый клуб: Барселона</p>
+            <p>Памятный момент:Зуб об штангу</p>
+          </div>
+        </details>
+      </article>
+
+      <!-- 6. МУРАТ -->
+      <article class="person">
+        <details>
+          <summary>
+            <img class="photo" src="1000171455.jpg" alt="Фото: Мурат"
+                 onerror="this.classList.add('placeholder'); this.removeAttribute('src'); this.outerHTML=this.outerHTML;">
+            <div class="person-body">
+              <h3 class="person-name">Мурат</h3>
+              <span class="person-role">Мурик</span>
+              <p class="person-text">брат влада</p>
+            </div>
+          </summary>
+          <div class="person-extra">
+            <p>Подробная информация о Мурате.</p>
+            <p>Позиция: ПВ</p>
+            <p>Любимый клуб: Барселона </p>
+            <p>Памятный момент: -</p>
+          </div>
+        </details>
+      </article>
+
+      <!-- 7. ДАВИД ДЕГОЕВ -->
+      <article class="person">
+        <details>
+          <summary>
+            <img class="photo" src="1000171453.jpg" alt="Фото: Давид"
+                 onerror="this.classList.add('placeholder'); this.removeAttribute('src'); this.outerHTML=this.outerHTML;">
+            <div class="person-body">
+              <h3 class="person-name">Давид Дегоев</h3>
+              <span class="person-role">Громила</span>
+              <p class="person-text">Монашка, большооооооооооой</p>
+            </div>
+          </summary>
+          <div class="person-extra">
+            <p>Подробная информация о Давиде Дегоеве.</p>
+            <p>Позиция: ЦЗ</p>
+            <p>Любимый клуб: в раздумие....</p>
+            <p>Памятный момент:сбили фруктовитом </p>
+          </div>
+        </details>
+      </article>
+
+      <!-- 8. ДАВИД -->
+      <article class="person">
+        <details>
+          <summary>
+            <img class="photo" src="1000171442.jpg" alt="Фото: Давид"
+                 onerror="this.classList.add('placeholder'); this.removeAttribute('src'); this.outerHTML=this.outerHTML;">
+            <div class="person-body">
+              <h3 class="person-name">Давид Болатаев</h3>
+              <span class="person-role">О великий</span>
+              <p class="person-text">Наполеон хренов, стратег ну и просто Давид</p>
+            </div>
+          </summary>
+          <div class="person-extra">
+            <p>Подробная информация о Давиде.</p>
+            <p>Позиция: Левый свингер</p>
+            <p>Любимый клуб: Барселона</p>
+            <p>Трансферная история: Барс - юность - Барс - Гогниев - городок</p>
+          </div>
+        </details>
+      </article>
+
+      <!-- 9. АСИК -->
+      <article class="person">
+        <details>
+          <summary>
+            <img class="photo" src="1000171444.jpg" alt="Фото: Асик"
+                 onerror="this.classList.add('placeholder'); this.removeAttribute('src'); this.outerHTML=this.outerHTML;">
+            <div class="person-body">
+              <h3 class="person-name">Асик Тезиев</h3>
+              <span class="person-role">Карась</span>
+              <p class="person-text">Буль Буль утонул в Самире</p>
+            </div>
+          </summary>
+          <div class="person-extra">
+            <p>Подробная информация об Асике.</p>
+            <p>Позиция: лз</p>
+            <p>Любимый клуб: Реал</p>
+            <p>Памятный момент: С </p>
+          </div>
+        </details>
+      </article>
+
+      <!-- 10. КАНТИК -->
+      <article class="person">
+        <details>
+          <summary>
+            <img class="photo" src="1000171447.jpg" alt="Фото: Кантик"
+                 onerror="this.classList.add('placeholder'); this.removeAttribute('src'); this.outerHTML=this.outerHTML;">
+            <div class="person-body">
+              <h3 class="person-name">Кантик Джаджиев</h3>
+              <span class="person-role">Легенда объективно</span>
+              <p class="person-text">Мировой мужик. Жан Клот Ван Дам</p>
+            </div>
+          </summary>
+          <div class="person-extra">
+            <p>Подробная информация о Кантике.</p>
+            <p>Позиция: НАП</p>
+            <p>Любимый клуб: МЮ</p>
+            <p>Памятный момент: Пирожочек</p>
+          </div>
+        </details>
+      </article>
+
+      <!-- 11. АРСЕН -->
+      <article class="person">
+        <details>
+          <summary>
+            <img class="photo" src="1000171446.jpg" alt="Фото: Арсен"
+                 onerror="this.classList.add('placeholder'); this.removeAttribute('src'); this.outerHTML=this.outerHTML;">
+            <div class="person-body">
+              <h3 class="person-name">Арсен</h3>
+              <span class="person-role">кепка</span>
+              <p class="person-text">Магистр и повелитель Дзускаевой</p>
+            </div>
+          </summary>
+          <div class="person-extra">
+            <p>Подробная информация об Арсене.</p>
+            <p>Позиция: ВРТ</p>
+            <p>Любимый клуб: Франкфурт</p>
+            <p>Памятный момент: остался 1</p>
+          </div>
+        </details>
+      </article>
+
+      <!-- 12. РУХА -->
+      <article class="person">
+        <details>
+          <summary>
+            <img class="photo" src="1000171445.jpg" alt="Фото: Руха"
+                 onerror="this.classList.add('placeholder'); this.removeAttribute('src'); this.outerHTML=this.outerHTML;">
+            <div class="person-body">
+              <h3 class="person-name">Руха</h3>
+              <span class="person-role">Додик (не обес)</span>
+              <p class="person-text">суюуюуюуюуюуюуюуюуюуюуюууууу</p>
+            </div>
+          </summary>
+          <div class="person-extra">
+            <p>Подробная информация о Рухе.</p>
+            <p>Позиция: ВРТ</p>
+            <p>Любимый клуб: Сити</p>
+            <p>Памятный момент: спас 2025</p>
+          </div>
+        </details>
+      </article>
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="ball">⚽</span> Только БАМ и только победа
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  document.querySelectorAll('img.photo').forEach(img => {
+    img.addEventListener('error', () => {
+      img.classList.add('placeholder');
+      img.removeAttribute('src');
+      img.alt = 'Здесь будет фото';
+    });
+  });
+</script>
+
+</body>
+</html>
